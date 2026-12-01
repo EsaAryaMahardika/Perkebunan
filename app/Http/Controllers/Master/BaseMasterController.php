@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 abstract class BaseMasterController extends Controller
@@ -39,15 +40,26 @@ abstract class BaseMasterController extends Controller
                 continue;
             }
 
-            $source = config("master.resources.{$field['options_source']}.model");
-            $query = $source::query()->orderBy('name');
+            $sourceConfig = config("master.option_sources.{$field['options_source']}")
+                ?? config("master.resources.{$field['options_source']}");
+            abort_if($sourceConfig === null, 500, 'Konfigurasi sumber opsi master tidak ditemukan.');
+
+            $source = $sourceConfig['model'];
+            $label = $field['option_label'] ?? 'name';
+            $query = $source::query()->orderBy($label);
+
+            if (isset($field['options_parent_code'])) {
+                $query->whereHas('header', function ($builder) use ($field): void {
+                    $builder->where('kode', $field['options_parent_code']);
+                });
+            }
 
             if ($field['options_source'] === $this->resource() && isset($field['exclude_current']) && $record !== null) {
                 $query->where($query->getModel()->getKeyName(), '!=', $record->getKey());
             }
 
             $options[$field['name']] = $query
-                ->pluck('name', $field['option_value'] ?? 'id')
+                ->pluck($label, $field['option_value'] ?? 'id')
                 ->all();
         }
 

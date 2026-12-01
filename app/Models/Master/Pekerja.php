@@ -6,20 +6,24 @@ use App\Models\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Vehicle extends Model
+class Pekerja extends Model
 {
     use HasUuid, SoftDeletes;
+    protected $table = 'pekerja';
 
     protected $fillable = [
-        'uuid', 'code', 'plate_number', 'type',
-        'brand', 'model', 'capacity', 'capacity_unit',
-        'status', 'notes',
+        'uuid',
+        'nik',
+        'nama',
+        'posisi',
+        'nomor_hp',
+        'tanggal_bergabung',
     ];
 
     protected function casts(): array
     {
         return [
-            'capacity' => 'decimal:2',
+            'tanggal_bergabung' => 'date',
         ];
     }
 }

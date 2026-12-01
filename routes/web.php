@@ -4,16 +4,12 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContractorController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\Master\DriverController;
-use App\Http\Controllers\Master\EmployeeController;
-use App\Http\Controllers\Master\FinancialCategoryController;
-use App\Http\Controllers\Master\ItemController;
-use App\Http\Controllers\Master\LandController;
-use App\Http\Controllers\Master\PlantingCycleController;
-use App\Http\Controllers\Master\VehicleController;
-use App\Http\Controllers\Master\VendorController;
-use App\Http\Controllers\Master\WarehouseController;
-use App\Http\Controllers\Master\WorkActivityController;
+use App\Http\Controllers\Master\AktivitasController;
+use App\Http\Controllers\Master\AlatController;
+use App\Http\Controllers\Master\BahanController;
+use App\Http\Controllers\Master\GeneralParameterController;
+use App\Http\Controllers\Master\LahanController;
+use App\Http\Controllers\Master\PekerjaController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SalesController;
@@ -50,16 +46,12 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('master')->name('master.')->group(function () {
         $resources = [
-            'lands' => LandController::class,
-            'planting-cycles' => PlantingCycleController::class,
-            'employees' => EmployeeController::class,
-            'vendors' => VendorController::class,
-            'warehouses' => WarehouseController::class,
-            'items' => ItemController::class,
-            'vehicles' => VehicleController::class,
-            'drivers' => DriverController::class,
-            'work-activities' => WorkActivityController::class,
-            'financial-categories' => FinancialCategoryController::class,
+            'pekerja' => PekerjaController::class,
+            'lahan' => LahanController::class,
+            'bahan' => BahanController::class,
+            'alat' => AlatController::class,
+            'aktifitas' => AktivitasController::class,
+            'general-parameters' => GeneralParameterController::class,
         ];
 
         foreach ($resources as $uri => $controller) {

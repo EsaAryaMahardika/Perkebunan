@@ -6,11 +6,16 @@ use App\Models\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Warehouse extends Model
+class Alat extends Model
 {
-    use HasUuid, SoftDeletes;
+    use HasUuid, SoftDeletes;    
+
+    protected $table = 'alat';
 
     protected $fillable = [
-        'uuid', 'code', 'name', 'location', 'status',
+        'uuid',
+        'kode',
+        'nama',
+        'nopol',
     ];
 }

@@ -1,184 +1,100 @@
 <?php
 
-use App\Models\Master\Driver;
-use App\Models\Master\Employee;
-use App\Models\Master\FinancialCategory;
-use App\Models\Master\Item;
-use App\Models\Master\Land;
-use App\Models\Master\PlantingCycle;
-use App\Models\Master\Vehicle;
-use App\Models\Master\Vendor;
-use App\Models\Master\Warehouse;
-use App\Models\Master\WorkActivity;
+use App\Models\Master\Aktivitas;
+use App\Models\Master\Alat;
+use App\Models\Master\Bahan;
+use App\Models\Master\GeneralParameterDetail;
+use App\Models\Master\Lahan;
+use App\Models\Master\Pekerja;
+use App\Models\Master\GeneralParameter;
 
 return [
+    'option_sources' => [
+        'general-parameter-details' => [
+            'model' => GeneralParameterDetail::class,
+            'label' => 'deskripsi',
+        ],
+    ],
     'resources' => [
-        'lands' => [
-            'model' => Land::class,
+        'pekerja' => [
+            'model' => Pekerja::class,
+            'title' => 'Pekerja',
+            'title_plural' => 'Data Pekerja',
+            'icon' => 'fas fa-users',
+            'searchable' => ['nik', 'nama', 'nomor_hp', 'posisi', 'tanggal_bergabung'],
+            'with' => [],
+            'fields' => [
+                ['name' => 'nik', 'label' => 'NIK', 'required' => true, 'list' => true],
+                ['name' => 'nama', 'label' => 'Nama', 'required' => true, 'list' => true],
+                ['name' => 'posisi', 'label' => 'Posisi', 'required' => true, 'list' => true],
+                ['name' => 'nomor_hp', 'label' => 'Nomor HP'],
+                ['name' => 'tanggal_bergabung', 'label' => 'Tanggal Bergabung', 'type' => 'date', 'list' => true],
+            ],
+        ],
+        'lahan' => [
+            'model' => Lahan::class,
             'title' => 'Lahan',
             'title_plural' => 'Data Lahan',
             'icon' => 'fas fa-map-marked-alt',
-            'searchable' => ['code', 'name', 'location', 'status'],
-            'with' => [],
+            'searchable' => ['kode', 'luas', 'lokasi', 'status', 'jenis_tanah'],
+            'with' => ['statusLahan', 'jenisTanah'],
             'fields' => [
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'name', 'label' => 'Nama Lahan', 'required' => true, 'list' => true],
-                ['name' => 'area_ha', 'label' => 'Luas (ha)', 'type' => 'number', 'step' => '0.001'],
-                ['name' => 'location', 'label' => 'Lokasi', 'type' => 'textarea', 'list' => true],
-                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'list' => true, 'options' => ['active' => 'Aktif', 'inactive' => 'Tidak Aktif']],
-                ['name' => 'topography', 'label' => 'Topografi'],
-                ['name' => 'soil_type', 'label' => 'Jenis Tanah'],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
+                ['name' => 'kode', 'label' => 'Kode', 'required' => true, 'list' => true],
+                ['name' => 'luas', 'label' => 'Luas', 'type' => 'number', 'step' => '0.01', 'required' => true, 'list' => true],
+                ['name' => 'lokasi', 'label' => 'Lokasi', 'type' => 'textarea', 'list' => true],
+                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options_source' => 'general-parameter-details', 'option_label' => 'deskripsi', 'options_parent_code' => 'STATUS', 'column' => 'statusLahan.deskripsi', 'list' => true],
+                ['name' => 'jenis_tanah', 'label' => 'Jenis Tanah', 'type' => 'select', 'required' => true, 'options_source' => 'general-parameter-details', 'option_label' => 'deskripsi', 'options_parent_code' => 'TANAH', 'column' => 'jenisTanah.deskripsi', 'list' => true],
             ],
         ],
-        'planting-cycles' => [
-            'model' => PlantingCycle::class,
-            'title' => 'Siklus Tanam',
-            'title_plural' => 'Data Siklus Tanam',
-            'icon' => 'fas fa-seedling',
-            'searchable' => ['code', 'variety', 'status'],
-            'with' => ['land'],
-            'fields' => [
-                ['name' => 'land_id', 'label' => 'Lahan', 'type' => 'select', 'required' => true, 'options_source' => 'lands', 'list' => true, 'column' => 'land.name'],
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'variety', 'label' => 'Varietas', 'list' => true],
-                ['name' => 'planting_date', 'label' => 'Tanggal Tanam', 'type' => 'date'],
-                ['name' => 'estimated_harvest_date', 'label' => 'Perkiraan Panen', 'type' => 'date'],
-                ['name' => 'actual_harvest_date', 'label' => 'Tanggal Panen Aktual', 'type' => 'date'],
-                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['planned' => 'Direncanakan', 'planted' => 'Sudah Ditanam', 'harvested' => 'Sudah Dipanen', 'cancelled' => 'Dibatalkan'], 'list' => true],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
-            ],
-        ],
-        'employees' => [
-            'model' => Employee::class,
-            'title' => 'Karyawan',
-            'title_plural' => 'Data Karyawan',
-            'icon' => 'fas fa-users',
-            'searchable' => ['employee_code', 'name', 'phone', 'position'],
-            'with' => [],
-            'fields' => [
-                ['name' => 'employee_code', 'label' => 'NIK Karyawan', 'required' => true, 'list' => true],
-                ['name' => 'name', 'label' => 'Nama', 'required' => true, 'list' => true],
-                ['name' => 'position', 'label' => 'Jabatan', 'list' => true],
-                ['name' => 'phone', 'label' => 'Nomor Telepon'],
-                ['name' => 'address', 'label' => 'Alamat', 'type' => 'textarea'],
-                ['name' => 'join_date', 'label' => 'Tanggal Bergabung', 'type' => 'date'],
-                ['name' => 'daily_rate', 'label' => 'Upah Harian', 'type' => 'number', 'step' => '0.01'],
-                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['active' => 'Aktif', 'inactive' => 'Tidak Aktif'], 'list' => true],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
-            ],
-        ],
-        'vendors' => [
-            'model' => Vendor::class,
-            'title' => 'Pemasok',
-            'title_plural' => 'Data Pemasok',
-            'icon' => 'fas fa-truck',
-            'searchable' => ['code', 'name', 'phone', 'email', 'vendor_type'],
-            'with' => [],
-            'fields' => [
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'name', 'label' => 'Nama Pemasok', 'required' => true, 'list' => true],
-                ['name' => 'phone', 'label' => 'Nomor Telepon', 'list' => true],
-                ['name' => 'email', 'label' => 'Email'],
-                ['name' => 'address', 'label' => 'Alamat', 'type' => 'textarea'],
-                ['name' => 'vendor_type', 'label' => 'Jenis Pemasok', 'list' => true],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
-            ],
-        ],
-        'warehouses' => [
-            'model' => Warehouse::class,
-            'title' => 'Gudang',
-            'title_plural' => 'Data Gudang',
-            'icon' => 'fas fa-warehouse',
-            'searchable' => ['code', 'name', 'location', 'status'],
-            'with' => [],
-            'fields' => [
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'name', 'label' => 'Nama Gudang', 'required' => true, 'list' => true],
-                ['name' => 'location', 'label' => 'Lokasi', 'type' => 'textarea', 'list' => true],
-                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['active' => 'Aktif', 'inactive' => 'Tidak Aktif'], 'list' => true],
-            ],
-        ],
-        'items' => [
-            'model' => Item::class,
-            'title' => 'Barang',
-            'title_plural' => 'Data Barang',
+        'bahan' => [
+            'model' => Bahan::class,
+            'title' => 'Bahan',
+            'title_plural' => 'Data Bahan',
             'icon' => 'fas fa-boxes',
-            'searchable' => ['code', 'name', 'category'],
+            'searchable' => ['kode', 'nama', 'stok'],
             'with' => [],
             'fields' => [
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'name', 'label' => 'Nama Barang', 'required' => true, 'list' => true],
-                ['name' => 'category', 'label' => 'Kategori', 'required' => true, 'list' => true],
-                ['name' => 'unit', 'label' => 'Satuan', 'required' => true, 'list' => true],
-                ['name' => 'minimum_stock', 'label' => 'Stok Minimum', 'type' => 'number', 'step' => '0.001'],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
+                ['name' => 'kode', 'label' => 'Kode', 'required' => true, 'list' => true],
+                ['name' => 'nama', 'label' => 'Nama', 'required' => true, 'list' => true],
+                ['name' => 'stok', 'label' => 'Stok', 'type' => 'number', 'step' => '0.001', 'required' => true, 'list' => true],
             ],
         ],
-        'vehicles' => [
-            'model' => Vehicle::class,
-            'title' => 'Kendaraan',
-            'title_plural' => 'Data Kendaraan',
-            'icon' => 'fas fa-truck-moving',
-            'searchable' => ['code', 'plate_number', 'type', 'brand', 'model'],
+        'alat' => [
+            'model' => Alat::class,
+            'title' => 'Alat',
+            'title_plural' => 'Data Alat',
+            'icon' => 'fas fa-tools',
+            'searchable' => ['kode', 'nama', 'nopol'],
             'with' => [],
             'fields' => [
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'plate_number', 'label' => 'Nomor Polisi', 'list' => true],
-                ['name' => 'type', 'label' => 'Jenis Kendaraan', 'required' => true, 'list' => true],
-                ['name' => 'brand', 'label' => 'Merek'],
-                ['name' => 'model', 'label' => 'Model'],
-                ['name' => 'capacity', 'label' => 'Kapasitas', 'type' => 'number', 'step' => '0.001'],
-                ['name' => 'capacity_unit', 'label' => 'Satuan Kapasitas'],
-                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['active' => 'Aktif', 'inactive' => 'Tidak Aktif'], 'list' => true],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
+                ['name' => 'kode', 'label' => 'Kode', 'required' => true, 'list' => true],
+                ['name' => 'nama', 'label' => 'Nama', 'required' => true, 'list' => true],
+                ['name' => 'nopol', 'label' => 'Nomor Polisi', 'list' => true],
             ],
         ],
-        'drivers' => [
-            'model' => Driver::class,
-            'title' => 'Sopir',
-            'title_plural' => 'Data Sopir',
-            'icon' => 'fas fa-id-card',
-            'searchable' => ['code', 'name', 'phone', 'license_number'],
+        'aktifitas' => [
+            'model' => Aktivitas::class,
+            'title' => 'Aktivitas',
+            'title_plural' => 'Data Aktivitas',
+            'icon' => 'fas fa-tasks',
+            'searchable' => ['kode', 'nama', 'rate'],
             'with' => [],
             'fields' => [
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'name', 'label' => 'Nama', 'required' => true, 'list' => true],
-                ['name' => 'phone', 'label' => 'Nomor Telepon', 'list' => true],
-                ['name' => 'license_number', 'label' => 'Nomor SIM', 'list' => true],
-                ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['active' => 'Aktif', 'inactive' => 'Tidak Aktif'], 'list' => true],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
+                ['name' => 'kode', 'label' => 'Kode', 'required' => true, 'list' => true],
+                ['name' => 'nama', 'label' => 'Nama', 'required' => true, 'list' => true],
+                ['name' => 'rate', 'label' => 'Tarif', 'required' => true, 'list' => true],
             ],
         ],
-        'work-activities' => [
-            'model' => WorkActivity::class,
-            'title' => 'Aktivitas Kerja',
-            'title_plural' => 'Data Aktivitas Kerja',
-            'icon' => 'fas fa-hard-hat',
-            'searchable' => ['code', 'name', 'unit'],
-            'with' => [],
+        'general-parameters' => [
+            'model' => GeneralParameter::class,
+            'title' => 'Parameter Umum',
+            'title_plural' => 'Data Parameter Umum',
+            'icon' => 'fas fa-sliders-h',
+            'searchable' => ['kode', 'deskripsi'],
+            'with' => ['details'],
             'fields' => [
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'name', 'label' => 'Nama Aktivitas', 'required' => true, 'list' => true],
-                ['name' => 'unit', 'label' => 'Satuan', 'required' => true, 'list' => true],
-                ['name' => 'default_rate', 'label' => 'Tarif Default', 'type' => 'number', 'step' => '0.01'],
-                ['name' => 'rate_type', 'label' => 'Jenis Tarif', 'type' => 'select', 'required' => true, 'options' => ['unit' => 'Per Satuan', 'daily' => 'Harian', 'fixed' => 'Tetap'], 'list' => true],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
-            ],
-        ],
-        'financial-categories' => [
-            'model' => FinancialCategory::class,
-            'title' => 'Kategori Keuangan',
-            'title_plural' => 'Data Kategori Keuangan',
-            'icon' => 'fas fa-wallet',
-            'searchable' => ['code', 'name', 'type'],
-            'with' => ['parent'],
-            'fields' => [
-                ['name' => 'code', 'label' => 'Kode', 'required' => true, 'list' => true],
-                ['name' => 'name', 'label' => 'Nama Kategori', 'required' => true, 'list' => true],
-                ['name' => 'type', 'label' => 'Jenis', 'type' => 'select', 'required' => true, 'options' => ['income' => 'Pemasukan', 'expense' => 'Pengeluaran'], 'list' => true],
-                ['name' => 'parent_uuid', 'label' => 'Kategori Induk', 'type' => 'select', 'options_source' => 'financial-categories', 'option_value' => 'uuid', 'exclude_current' => true, 'column' => 'parent.name'],
-                ['name' => 'notes', 'label' => 'Catatan', 'type' => 'textarea'],
+                ['name' => 'kode', 'label' => 'Kode', 'required' => true, 'list' => true],
+                ['name' => 'deskripsi', 'label' => 'Deskripsi', 'required' => true, 'list' => true],
             ],
         ],
     ],

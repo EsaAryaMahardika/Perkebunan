@@ -6,17 +6,22 @@ use App\Models\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Land extends Model
+class Bahan extends Model
 {
     use HasUuid, SoftDeletes;
+    protected $table = 'bahan';
 
     protected $fillable = [
-        'uuid', 'code', 'name', 'area_ha', 'location',
-        'status', 'topography', 'soil_type', 'notes',
+        'uuid',
+        'kode',
+        'nama',
+        'stok',
     ];
 
-    public function plantingCycles()
+    protected function casts(): array
     {
-        return $this->hasMany(PlantingCycle::class);
+        return [
+            'stok' => 'decimal:3',
+        ];
     }
 }

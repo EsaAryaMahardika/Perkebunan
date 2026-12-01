@@ -8,140 +8,82 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('lands', function (Blueprint $table) {
+        Schema::create('pekerja', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->string('code')->unique();
-            $table->string('name');
-            $table->decimal('area_ha', 12, 3)->default(0);
-            $table->text('location')->nullable();
-            $table->string('status')->default('active');
-            $table->string('topography')->nullable();
-            $table->string('soil_type')->nullable();
-            $table->text('notes')->nullable();
+            $table->string('nik')->unique();
+            $table->string('nama');
+            $table->string('nomor_hp')->nullable();
+            $table->string('posisi');
+            $table->date('tanggal_bergabung')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
 
-        Schema::create('planting_cycles', function (Blueprint $table) {
+        Schema::create('general_parameters', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('land_id')->constrained()->restrictOnDelete();
-            $table->string('code')->unique();
-            $table->string('variety')->nullable();
-            $table->date('planting_date')->nullable();
-            $table->date('estimated_harvest_date')->nullable();
-            $table->date('actual_harvest_date')->nullable();
-            $table->string('status')->default('planned');
-            $table->text('notes')->nullable();
+            $table->string('kode')->unique();
+            $table->string('deskripsi');
             $table->timestamps();
             $table->softDeletes();
         });
 
-        Schema::create('employees', function (Blueprint $table) {
+        Schema::create('general_parameter_details', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->string('employee_code')->unique();
-            $table->string('name');
-            $table->string('position')->nullable();
-            $table->string('phone')->nullable();
-            $table->text('address')->nullable();
-            $table->date('join_date')->nullable();
-            $table->decimal('daily_rate', 15, 2)->default(0);
-            $table->string('status')->default('active');
-            $table->text('notes')->nullable();
+            $table->foreignId('general_parameter_id')
+                ->constrained('general_parameters')
+                ->restrictOnDelete();
+            $table->string('kode');
+            $table->string('deskripsi');
+            $table->timestamps();
+            $table->softDeletes();
+            $table->unique(['general_parameter_id', 'kode']);
+        });
+
+        Schema::create('lahan', function (Blueprint $table) {
+            $table->id();
+            $table->uuid('uuid')->unique();
+            $table->string('kode')->unique();
+            $table->decimal('luas', 12, 2);
+            $table->string('lokasi')->nullable();
+            $table->foreignId('status')
+                ->constrained('general_parameter_details')
+                ->restrictOnDelete();
+            $table->foreignId('jenis_tanah')
+                ->constrained('general_parameter_details')
+                ->restrictOnDelete();
             $table->timestamps();
             $table->softDeletes();
         });
 
-        Schema::create('vendors', function (Blueprint $table) {
+        Schema::create('alat', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->string('code')->unique();
-            $table->string('name');
-            $table->string('phone')->nullable();
-            $table->string('email')->nullable();
-            $table->text('address')->nullable();
-            $table->string('vendor_type')->nullable();
-            $table->text('notes')->nullable();
+            $table->string('kode')->unique();
+            $table->string('nama');
+            $table->string('nopol')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
 
-        Schema::create('warehouses', function (Blueprint $table) {
+        Schema::create('bahan', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->string('code')->unique();
-            $table->string('name');
-            $table->text('location')->nullable();
-            $table->string('status')->default('active');
+            $table->string('kode')->unique();
+            $table->string('nama');
+            $table->decimal('stok', 14, 3)->default(0);
             $table->timestamps();
             $table->softDeletes();
         });
 
-        Schema::create('items', function (Blueprint $table) {
+        Schema::create('aktivitas', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->string('code')->unique();
-            $table->string('name');
-            $table->string('category');
-            $table->string('unit');
-            $table->decimal('minimum_stock', 15, 3)->default(0);
-            $table->text('notes')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('vehicles', function (Blueprint $table) {
-            $table->id();
-            $table->uuid('uuid')->unique();
-            $table->string('code')->unique();
-            $table->string('plate_number')->nullable()->unique();
-            $table->string('type');
-            $table->string('brand')->nullable();
-            $table->string('model')->nullable();
-            $table->decimal('capacity', 15, 3)->nullable();
-            $table->string('capacity_unit')->nullable();
-            $table->string('status')->default('active');
-            $table->text('notes')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('drivers', function (Blueprint $table) {
-            $table->id();
-            $table->uuid('uuid')->unique();
-            $table->string('code')->unique();
-            $table->string('name');
-            $table->string('phone')->nullable();
-            $table->string('license_number')->nullable();
-            $table->string('status')->default('active');
-            $table->text('notes')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('work_activities', function (Blueprint $table) {
-            $table->id();
-            $table->uuid('uuid')->unique();
-            $table->string('code')->unique();
-            $table->string('name');
-            $table->string('unit')->default('hari');
-            $table->decimal('default_rate', 15, 2)->default(0);
-            $table->string('rate_type')->default('unit');
-            $table->text('notes')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-        });
-
-        Schema::create('financial_categories', function (Blueprint $table) {
-            $table->id();
-            $table->uuid('uuid')->unique();
-            $table->string('code')->unique();
-            $table->string('name');
-            $table->string('type'); // income / expense
-            $table->uuid('parent_uuid')->nullable();
-            $table->text('notes')->nullable();
+            $table->string('kode')->unique();
+            $table->string('nama');
+            $table->string('rate');
             $table->timestamps();
             $table->softDeletes();
         });
@@ -149,15 +91,12 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('financial_categories');
-        Schema::dropIfExists('work_activities');
-        Schema::dropIfExists('drivers');
-        Schema::dropIfExists('vehicles');
-        Schema::dropIfExists('items');
-        Schema::dropIfExists('warehouses');
-        Schema::dropIfExists('vendors');
-        Schema::dropIfExists('employees');
-        Schema::dropIfExists('planting_cycles');
-        Schema::dropIfExists('lands');
+        Schema::dropIfExists('lahan');
+        Schema::dropIfExists('general_parameter_details');
+        Schema::dropIfExists('general_parameters');
+        Schema::dropIfExists('pekerja');
+        Schema::dropIfExists('alat');
+        Schema::dropIfExists('bahan');
+        Schema::dropIfExists('aktivitas');
     }
 };
