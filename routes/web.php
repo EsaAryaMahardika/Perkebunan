@@ -8,6 +8,7 @@ use App\Http\Controllers\Master\AktivitasController;
 use App\Http\Controllers\Master\AlatController;
 use App\Http\Controllers\Master\BahanController;
 use App\Http\Controllers\Master\GeneralParameterController;
+use App\Http\Controllers\KegiatanKebunController;
 use App\Http\Controllers\Master\LahanController;
 use App\Http\Controllers\Master\PekerjaController;
 use App\Http\Controllers\ProjectController;
@@ -45,6 +46,10 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('master')->name('master.')->group(function () {
+        Route::get('kegiatan-kebun/options', [KegiatanKebunController::class, 'options'])
+            ->name('kegiatan-kebun.options');
+        Route::apiResource('kegiatan-kebun', KegiatanKebunController::class);
+
         $resources = [
             'pekerja' => PekerjaController::class,
             'lahan' => LahanController::class,
